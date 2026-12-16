@@ -125,7 +125,7 @@ SELECT
       )
     END
   ) OVER (
-    PARTITION BY ie.subject_id
+    PARTITION BY ie.stay_id
     ORDER BY DATE_DIFF('SECOND', ie.intime, tm.charttime) NULLS FIRST
     RANGE BETWEEN 21600 PRECEDING AND CURRENT ROW
   ) AS aki_stage_smoothed
