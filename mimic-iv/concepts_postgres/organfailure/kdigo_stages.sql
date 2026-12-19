@@ -114,7 +114,7 @@ SELECT
       COALESCE(crrt.aki_stage_crrt, 0)
     )
   ) OVER (
-    PARTITION BY ie.subject_id
+    PARTITION BY ie.stay_id
     ORDER BY CAST(EXTRACT(EPOCH FROM DATE_TRUNC('second', tm.charttime) - DATE_TRUNC('second', ie.intime)) / 1 AS BIGINT) NULLS FIRST
     RANGE BETWEEN 21600 PRECEDING AND CURRENT ROW
   ) AS aki_stage_smoothed
