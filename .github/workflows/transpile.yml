@@ -18,6 +18,8 @@ jobs:
         run: pip install -e . --no-deps
       - name: Test the transpiler and concept comparisons
         run: pytest -q tests/test_transpile.py tests/test_compare_concepts.py
+      - name: Test line duration regressions
+        run: pytest -q tests/test_line_durations.py
 
   generated-up-to-date:
     name: Check cross-dialect concepts match BQ
