@@ -16,8 +16,8 @@ jobs:
         run: pip install -r requirements-lock.txt
       - name: Install package
         run: pip install -e . --no-deps
-      - name: Test the transpiler and concept comparisons
-        run: pytest -q tests/test_transpile.py tests/test_compare_concepts.py
+      - name: Test the transpiler, concept comparisons and phenylephrine variants
+        run: pytest -q tests/test_transpile.py tests/test_compare_concepts.py tests/test_phenylephrine.py
 
   generated-up-to-date:
     name: Check cross-dialect concepts match BQ
