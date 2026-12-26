@@ -1,6 +1,9 @@
 -- THIS SCRIPT IS AUTOMATICALLY GENERATED. DO NOT EDIT IT DIRECTLY.
 DROP TABLE IF EXISTS mimiciv_derived.kdigo_stages; CREATE TABLE mimiciv_derived.kdigo_stages AS
-/* This query checks if the patient had AKI according to KDIGO. */ /* AKI is calculated every time a creatinine or urine output measurement occurs. */ /* Baseline creatinine is defined as the lowest creatinine in the past 7 days. */ /* get creatinine stages */
+/* This query checks if the patient had AKI according to KDIGO. */
+/* AKI is calculated every time a creatinine or urine output measurement occurs. */
+/* Baseline creatinine is defined as the lowest creatinine in the past 7 days. */
+/* get creatinine stages */
 WITH cr_stg AS (
   SELECT
     cr.stay_id,
@@ -114,7 +117,7 @@ SELECT
       COALESCE(crrt.aki_stage_crrt, 0)
     )
   ) OVER (
-    PARTITION BY ie.subject_id
+    PARTITION BY ie.stay_id
     ORDER BY CAST(EXTRACT(EPOCH FROM DATE_TRUNC('second', tm.charttime) - DATE_TRUNC('second', ie.intime)) / 1 AS BIGINT) NULLS FIRST
     RANGE BETWEEN 21600 PRECEDING AND CURRENT ROW
   ) AS aki_stage_smoothed
