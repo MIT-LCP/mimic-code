@@ -1,6 +1,9 @@
 -- THIS SCRIPT IS AUTOMATICALLY GENERATED. DO NOT EDIT IT DIRECTLY.
 DROP TABLE IF EXISTS mimiciv_derived.kdigo_stages; CREATE TABLE mimiciv_derived.kdigo_stages AS
-/* This query checks if the patient had AKI according to KDIGO. */ /* AKI is calculated every time a creatinine or urine output measurement occurs. */ /* Baseline creatinine is defined as the lowest creatinine in the past 7 days. */ /* get creatinine stages */
+/* This query checks if the patient had AKI according to KDIGO. */
+/* AKI is calculated every time a creatinine or urine output measurement occurs. */
+/* Baseline creatinine is defined as the lowest creatinine in the past 7 days. */
+/* get creatinine stages */
 WITH cr_stg AS (
   SELECT
     cr.stay_id,
@@ -47,7 +50,7 @@ WITH cr_stg AS (
     uo.uo_rt_12hr,
     uo.uo_rt_24hr, /* AKI stages according to urine output */
     CASE
-      WHEN uo.uo_rt_6hr IS NULL
+      WHEN COALESCE(uo.uo_rt_6hr, uo.uo_rt_12hr, uo.uo_rt_24hr) IS NULL
       THEN NULL
       WHEN uo.charttime <= ie.intime + INTERVAL '6' HOUR
       THEN 0

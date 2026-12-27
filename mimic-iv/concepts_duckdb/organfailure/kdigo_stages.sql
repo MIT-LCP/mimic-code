@@ -46,7 +46,7 @@ WITH cr_stg AS (
     uo.uo_rt_12hr,
     uo.uo_rt_24hr,
     CASE
-      WHEN uo.uo_rt_6hr IS NULL
+      WHEN COALESCE(uo.uo_rt_6hr, uo.uo_rt_12hr, uo.uo_rt_24hr) IS NULL
       THEN NULL
       WHEN uo.charttime <= ie.intime + INTERVAL '6' HOUR
       THEN 0
