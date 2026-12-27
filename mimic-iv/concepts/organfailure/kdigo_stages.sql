@@ -43,7 +43,11 @@ WITH cr_stg AS (
         , uo.uo_rt_24hr
         -- AKI stages according to urine output
         , CASE
-            WHEN uo.uo_rt_6hr IS NULL THEN NULL
+            -- the 6 hour rate is also null when charting is sparse, in which
+            -- case the 12/24 hour rates can still be staged
+            WHEN COALESCE(
+                uo.uo_rt_6hr, uo.uo_rt_12hr, uo.uo_rt_24hr
+            ) IS NULL THEN NULL
             -- require patient to be in ICU for at least 6 hours to stage UO
             WHEN uo.charttime <= DATETIME_ADD(ie.intime, INTERVAL '6' HOUR)
                 THEN 0
