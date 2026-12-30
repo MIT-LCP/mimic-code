@@ -4,21 +4,20 @@ on:
   - pull_request
 
 jobs:
-  # Unit tests for the transpiler.
   unit-tests:
     name: Transpile unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.10"
       - name: Install locked dependencies
         run: pip install -r requirements-lock.txt
       - name: Install package
         run: pip install -e . --no-deps
-      - name: Run transpiler unit tests
-        run: pytest tests/test_transpile.py -q
+      - name: Test the transpiler and concept comparisons
+        run: pytest -q tests/test_transpile.py tests/test_compare_concepts.py
 
   generated-up-to-date:
     name: Check cross-dialect concepts match BQ
@@ -28,7 +27,7 @@ jobs:
       checks: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install locked dependencies
