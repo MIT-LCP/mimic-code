@@ -28,6 +28,10 @@ for FILE in *; do
     TABLE_NAME=$(echo "${FILE%%.*}" | tr "[:upper:]" "[:lower:]")
     case "$FILE" in
         *csv)
+            # Prefer the archive when both copies of the same table are present.
+            if [ -f "${FILE}.gz" ]; then
+                continue
+            fi
             IMPORT_CMD=".import $FILE $TABLE_NAME"
         ;;
         # need to decompress csv before load
