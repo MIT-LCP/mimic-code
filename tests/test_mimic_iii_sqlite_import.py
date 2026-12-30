@@ -79,7 +79,10 @@ def _run_import_sh(workdir):
     subprocess.run(["sh", str(script)], cwd=workdir, check=True)
     db = sqlite3.connect(workdir / "mimic3.db")
     try:
-        rows = db.execute("SELECT ROW_ID, LABEL FROM admissions").fetchall()
+        rows = [
+        (str(row_id), label)
+        for row_id, label in db.execute("SELECT ROW_ID, LABEL FROM admissions")
+    ]
     finally:
         db.close()
     return rows
@@ -88,17 +91,17 @@ def _run_import_sh(workdir):
 def test_import_sh_plain_csv_only(tmp_path):
     _write_plain(tmp_path / "ADMISSIONS.csv", "plain")
     rows = _run_import_sh(tmp_path)
-    assert rows == [(1, "plain")]
+    assert rows == [("1", "plain")]
 
 
 def test_import_sh_gzip_only(tmp_path):
     _write_gzip(tmp_path / "ADMISSIONS.csv.gz", "gzip")
     rows = _run_import_sh(tmp_path)
-    assert rows == [(1, "gzip")]
+    assert rows == [("1", "gzip")]
 
 
 def test_import_sh_prefers_gzip_when_both_exist(tmp_path):
     _write_plain(tmp_path / "ADMISSIONS.csv", "plain")
     _write_gzip(tmp_path / "ADMISSIONS.csv.gz", "gzip")
     rows = _run_import_sh(tmp_path)
-    assert rows == [(1, "gzip")]
+    assert rows == [("1", "gzip")]
