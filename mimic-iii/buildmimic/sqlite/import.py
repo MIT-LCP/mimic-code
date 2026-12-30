@@ -23,9 +23,9 @@ def _table_name_from_csv(filename: str) -> str:
 def _data_files_by_table(csv_paths=None, csv_gz_paths=None):
     """Map table name → path, preferring .csv.gz when both exist.
 
-    ``import.sh`` already accepts plain ``.csv`` and ``.csv.gz``; this loader
-    previously only globbed ``*.csv.gz`` and would silently skip uncompressed
-    extracts.
+    Both loaders accept plain ``.csv`` and ``.csv.gz``. Prefer the archive when
+    both copies of the same table are present so the destination is not loaded
+    twice.
     """
     files_by_table = {}
     for path in csv_paths if csv_paths is not None else glob("*.csv"):

@@ -1,6 +1,10 @@
 """Unit tests for MIMIC-III SQLite CSV discovery helpers."""
 
+import gzip
 import importlib.util
+import shutil
+import sqlite3
+import subprocess
 import sys
 from pathlib import Path
 
@@ -48,3 +52,53 @@ def test_data_files_include_plain_csv_only_tables():
         csv_gz_paths=[],
     )
     assert mapping == {"chartevents": "CHARTEVENTS.csv"}
+
+
+def _sqlite_dir():
+    return (
+        Path(__file__).resolve().parents[1]
+        / "mimic-iii"
+        / "buildmimic"
+        / "sqlite"
+    )
+
+
+def _write_plain(path, label):
+    path.write_text("ROW_ID,LABEL\n1,{}\n".format(label), encoding="utf-8")
+
+
+def _write_gzip(path, label):
+    with gzip.open(path, "wt", encoding="utf-8") as handle:
+        handle.write("ROW_ID,LABEL\n1,{}\n".format(label))
+
+
+def _run_import_sh(workdir):
+    script = workdir / "import.sh"
+    shutil.copy(_sqlite_dir() / "import.sh", script)
+    script.chmod(0o755)
+    subprocess.run(["sh", str(script)], cwd=workdir, check=True)
+    db = sqlite3.connect(workdir / "mimic3.db")
+    try:
+        rows = db.execute("SELECT ROW_ID, LABEL FROM admissions").fetchall()
+    finally:
+        db.close()
+    return rows
+
+
+def test_import_sh_plain_csv_only(tmp_path):
+    _write_plain(tmp_path / "ADMISSIONS.csv", "plain")
+    rows = _run_import_sh(tmp_path)
+    assert rows == [(1, "plain")]
+
+
+def test_import_sh_gzip_only(tmp_path):
+    _write_gzip(tmp_path / "ADMISSIONS.csv.gz", "gzip")
+    rows = _run_import_sh(tmp_path)
+    assert rows == [(1, "gzip")]
+
+
+def test_import_sh_prefers_gzip_when_both_exist(tmp_path):
+    _write_plain(tmp_path / "ADMISSIONS.csv", "plain")
+    _write_gzip(tmp_path / "ADMISSIONS.csv.gz", "gzip")
+    rows = _run_import_sh(tmp_path)
+    assert rows == [(1, "gzip")]

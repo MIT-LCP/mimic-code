@@ -35,8 +35,8 @@ it may be necessary to make minor edits to the `import.py` script. For example:
 
 - If you are loading the demo, you may need to change `ROW_ID` to lowercase.
 
-`import.py` discovers both plain `.csv` and `.csv.gz` files automatically and
-prefers `.csv.gz` when both exist for the same table (matching `import.sh`).
+`import.py` and `import.sh` discover both plain `.csv` and `.csv.gz` files and
+prefer `.csv.gz` when both exist for the same table.
 
 ## Step 3: Generate the SQLite file
 
