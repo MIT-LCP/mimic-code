@@ -14,7 +14,7 @@ colorama==0.4.6
     # via sqlfluff
 diff-cover==10.3.0
     # via sqlfluff
-duckdb==1.4.5
+duckdb==1.5.5
     # via mimic_utils (pyproject.toml)
 exceptiongroup==1.3.1
     # via pytest
@@ -64,7 +64,7 @@ six==1.17.0
     # via python-dateutil
 sqlfluff==4.2.2
     # via mimic_utils (pyproject.toml)
-sqlglot==30.11.0
+sqlglot==30.12.0
     # via mimic_utils (pyproject.toml)
 tblib==3.2.2
     # via sqlfluff
