@@ -56,6 +56,7 @@ WITH cpap AS (
     INNER JOIN `physionet-data.mimiciv_icu.icustays` ie
         ON bg.hadm_id = ie.hadm_id
             AND bg.charttime >= ie.intime AND bg.charttime < ie.outtime
+            AND bg.charttime <= DATETIME_ADD(ie.intime, INTERVAL '1' DAY)
     LEFT JOIN `physionet-data.mimiciv_derived.ventilation` vd
         ON ie.stay_id = vd.stay_id
             AND bg.charttime >= vd.starttime
