@@ -100,6 +100,17 @@ def main():
     ignored_files = set([f for f, t in zip(data_files, tablenames) if t not in _MIMIC_TABLES])
     data_files = [f for f, t in zip(data_files, tablenames) if t in _MIMIC_TABLES]
     tablenames = [t for t in tablenames if t in _MIMIC_TABLES]
+    # Reject ambiguous inputs before creating or overwriting the database.
+    files_by_table = {}
+    for f, table in zip(data_files, tablenames):
+        files_by_table.setdefault(table, []).append(f)
+    duplicates = {table: files for table, files in files_by_table.items() if len(files) > 1}
+    if duplicates:
+        for table in sorted(duplicates):
+            paths = ", ".join(str(f) for f in sorted(duplicates[table]))
+            print(f"Multiple files found for table {table}: {paths}")
+        sys.exit(1)
+
     print(f"Importing {len(tablenames)} files.")
 
     if ignored_files:
