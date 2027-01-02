@@ -151,3 +151,55 @@ def test_database_reads_preserve_exact_values_with_nulls(
     assert result == (0 if equal else 1)
     message = "2 rows OK" if equal else "1 differing cells in columns: value(1)"
     assert message in capsys.readouterr().out
+
+
+
+@pytest.mark.parametrize(
+    "create_duck_schema",
+    [False, True],
+    ids=["missing-schema", "empty-schema"],
+)
+def test_compare_concepts_fails_when_neither_database_has_tables(
+    tmp_path, monkeypatch, capsys, create_duck_schema
+):
+    duckdb = pytest.importorskip("duckdb")
+    psycopg2 = pytest.importorskip("psycopg2")
+    path = tmp_path / "empty.duckdb"
+    with duckdb.connect(str(path)) as conn:
+        if create_duck_schema:
+            conn.execute("CREATE SCHEMA derived")
+
+    # No PostgreSQL schema/table rows are returned for the requested schema.
+    pg = Mock()
+    pg.cursor.return_value.fetchall.return_value = []
+    monkeypatch.setattr(psycopg2, "connect", lambda dsn: pg)
+
+    result = compare_concepts("", str(path), schema="derived")
+    output = capsys.readouterr().out
+
+    assert result == 1
+    assert "no tables found in either database" in output
+    assert "Summary: 0 matched, 1 failed, 0 skipped" in output
+
+
+def test_compare_concepts_succeeds_when_all_existing_tables_are_ignored(
+    tmp_path, monkeypatch, capsys
+):
+    duckdb = pytest.importorskip("duckdb")
+    psycopg2 = pytest.importorskip("psycopg2")
+    path = tmp_path / "ignored.duckdb"
+    with duckdb.connect(str(path)) as conn:
+        conn.execute("CREATE SCHEMA derived")
+        conn.execute("CREATE TABLE derived.sample (value INTEGER)")
+
+    # The table exists in both engines, but the caller explicitly excludes it.
+    pg = Mock()
+    pg.cursor.return_value.fetchall.return_value = [("sample",)]
+    monkeypatch.setattr(psycopg2, "connect", lambda dsn: pg)
+
+    result = compare_concepts("", str(path), schema="derived", ignore="sample")
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "SKIP  sample" in output
+    assert "Summary: 0 matched, 0 failed, 1 skipped" in output

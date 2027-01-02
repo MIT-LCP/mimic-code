@@ -217,6 +217,14 @@ def compare_concepts(pg, duckdb_path, schema="mimiciv_derived", rtol=1e-6, atol=
           f"{len(pg_tables)} postgres tables, {len(duck_tables)} duckdb tables "
           f"(rtol={rtol}, atol={atol})\n")
 
+    # An empty union means there was nothing to compare. Treating that as
+    # success can hide a misspelled or missing schema in both databases.
+    if not all_tables:
+        print(f"  FAIL  schema '{schema}': no tables found in either database")
+        print("\nSummary: 0 matched, 1 failed, 0 skipped")
+        print(f"FAILED schema: '{schema}' contains no tables in either database")
+        return 1
+
     failures, skipped, passed = [], [], []
     for table in all_tables:
         if table in ignore:
